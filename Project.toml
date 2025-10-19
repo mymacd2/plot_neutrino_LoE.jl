@@ -1,0 +1,31 @@
+name = "plot_neutrino_LoE"
+uuid = "ae013895-c087-40ba-8fbb-3fce0780672d"
+version = "0.1.0"
+authors = ["kcarloni <kcarloni@g.harvard.edu>"]
+
+[deps]
+AstroParticleUnits = "7ef70e66-125c-4f32-8552-6b4d78ac8c93"
+CSV = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+DelimitedFiles = "8bb1440f-4735-579b-a4ab-409b98df4dab"
+Dierckx = "39dd38d3-220a-591b-8e3c-4c3a8c710a94"
+LaTeXStrings = "b964fa9f-0449-5b57-a5c2-d3ea65f4040f"
+ParticleCrossSections = "4947cbbd-da14-4598-862c-cc3621144adb"
+ParticleTable = "f9d7ea0e-6852-4d9a-959f-923059567c30"
+TypedTables = "9d95f2ec-7b3d-5a63-8d20-e2491e220bb9"
+
+[sources]
+AstroParticleUnits = {url = "https://github.com/kcarloni/AstroParticleUnits.jl.git"}
+ParticleCrossSections = {url = "https://github.com/kcarloni/ParticleCrossSections.jl.git"}
+ParticleTable = {url = "https://github.com/kcarloni/ParticleTable.jl.git"}
+
+[compat]
+AstroParticleUnits = "0.1.0"
+CSV = "0.10.15"
+CairoMakie = "0.15.6"
+DelimitedFiles = "1.9.1"
+Dierckx = "0.5.4"
+LaTeXStrings = "1.4.0"
+ParticleCrossSections = "0.1.0"
+ParticleTable = "0.1.0"
+TypedTables = "1.4.6"
