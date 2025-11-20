@@ -8,7 +8,7 @@ end
 # ===========================
 
 function load_flux_CnuB()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "CNB.dat"
 
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -31,7 +31,7 @@ function load_flux_BBN( str )
 end
 
 function load_flux_BBN_n()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "BBN-neutron.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -46,7 +46,7 @@ function load_flux_BBN_n()
 end
 
 function load_flux_BBN_3H()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "BBN-tritium.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -65,7 +65,7 @@ end
 
 
 function load_flux_solar_thermal()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Sun-thermal.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -100,7 +100,7 @@ function load_flux_solar_nuclear( str )
 end
 
 function load_sun_nuclear_B8()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Sun-nuclear-B8.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -116,7 +116,7 @@ function load_sun_nuclear_B8()
 end
 
 function load_sun_nuclear_pp()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Sun-nuclear-pp.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -132,7 +132,7 @@ function load_sun_nuclear_pp()
 end
 
 function load_sun_nuclear_hep()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Sun-nuclear-hep.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -147,7 +147,7 @@ function load_sun_nuclear_hep()
 end
 
 function load_sun_nuclear_N13()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Sun-nuclear-N13.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -162,7 +162,7 @@ function load_sun_nuclear_N13()
 end
 
 function load_sun_nuclear_O15()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Sun-nuclear-O15.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -181,7 +181,7 @@ end
 
 function load_flux_geo()
 
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Geoneutrinos.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -201,7 +201,7 @@ end
 # ===========================
 
 function load_flux_DSNB()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "DSNB.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -220,7 +220,7 @@ end
 # ===========================
 
 function load_flux_atmospheric()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Atmospheric.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )
@@ -238,7 +238,7 @@ end
 # ===========================
 
 function load_flux_cosmogenic()
-    ref_path = proj_dir * "data/guns_tables/"
+    ref_path = proj_dir * "data_flux/guns_tables/"
     fpath = ref_path * "Cosmogenic.dat"
     
     out = readdlm( fpath, '\n', skipstart=1 )

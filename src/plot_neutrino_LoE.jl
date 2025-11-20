@@ -55,7 +55,7 @@ include( "load_GUNS.jl" )
 
 function load_atmo_rate_per_LoE( pid_str="numu" )
 
-    t = CSV.read( proj_dir * "data/conv_atmo/$(pid_str).csv", Table )
+    t = CSV.read( proj_dir * "data_flux/conv_atmo/$(pid_str).csv", Table )
 
     # unpack
     x = exp10.( try_make_range( t.log_LoE ) ) * 1km/GeV
@@ -66,13 +66,31 @@ end
 
 function load_galactic_rate_per_LoE()
 
-    t = CSV.read( proj_dir * "data/galactic/CRINGE_Johannesson2018_p-H.csv", Table )
+    # t = CSV.read( proj_dir * "data_flux/galactic/CRINGE_Johannesson2018_p-H.csv", Table )
 
-    # unpack
-    x = exp10.( try_make_range( t.log_LoE ) ) * 1km/GeV
-    y = (t.drate_dLoE * GeV/km/s .* x)
+    # # unpack
+    # x = exp10.( try_make_range( t.log_LoE ) ) * 1km/GeV
+    # y = (t.drate_dLoE * GeV/km/s .* x)
 
-    return x, y
+    # return x, y
+
+    # total DIS xs for ν_mu
+    f_xs = (E -> σ_tot_CCDIS( E, Particle(14) ) + σ_tot_NCDIS( E, Particle(14) ) )
+
+    ϕ_100TeV = 22 * 1e-12TeV/cm^2/s / (100TeV)^2
+    gamma = 2.7
+
+    ene = exp10.( range( log10(500GeV/100TeV), log10(100TeV/100TeV), 30 ) ) * TeV
+    flux = ϕ_100TeV .* ( ene ./ 100TeV ).^( -gamma )
+    
+    rate = flux .* f_xs.( ene )
+
+    L_hat = 1 * kpc
+
+    LoE = L_hat ./ ene 
+    rate_per_LoE = calc_drate_dLoE( rate, ene, L_hat ) .* LoE
+
+    return LoE, rate_per_LoE
 end
 
 function load_solar_rate_per_LoE( str="pp" )
@@ -124,7 +142,7 @@ function load_solar_atmo_rate_per_LoE()
     f_xs = (E -> σ_tot_CCDIS( E, Particle(14) ) + σ_tot_NCDIS( E, Particle(14) ) )
     L_hat = uconvert(km, 1AU)
 
-    fdir = proj_dir * "data/solar_atmospherics/FJAWs2017/PostPropagation/"
+    fdir = proj_dir * "data_flux/solar_atmospherics/FJAWs2017/PostPropagation/"
     fname = "SIBYLL2.3_pp_GaisserHonda_nu.txt"
     out = readdlm( fdir * fname )
 
@@ -236,34 +254,15 @@ function plot_NGC1068_rate_per_LoE!( ax; kwargs... )
 
 end
 
-function setup_rate_per_LoE_plot()
-
-    fig = Figure( size=(4inch, 3.5inch), fontsize=10pt )
-
-    lims_x = (1e-5, 1e21)
-    y_min = 1e-14
+function setup_log_dmsq_axis!( g; lims_x = (1e-5, 1e21) )
 
     lims_dm = (
-        # 1 / ( lims_x[2] * natural(u_x)) / u_dm,
-        # 1 / ( lims_x[1] * natural(u_x)) / u_dm,
         2π / ( lims_x[2] * natural(u_x)) / u_dm,
         2π / ( lims_x[1] * natural(u_x)) / u_dm,
     )
 
-    ax = Axis( fig[1,1],
-        xscale = log10,
-        xlabel=L"L/E\; [\textrm{km/GeV}]",
-        yscale=log10,
-        ylabel="rate [kiloton-year]⁻¹",
-        xticks=LogTicks(-3:6:21),
-        xminorticksvisible=true, xminorticks=exp10.(-6:1:21),
-        ygridvisible=false, xgridvisible=false,
-        yminorticksvisible=true, yminorticks=exp10.(-15:1:10),
-        limits=(lims_x..., y_min, 1e7)
-    )
-
     ax_dm = Axis(
-        fig[2,1],
+        g[1,1],
         ygridvisible=false,
         xgridvisible=false,
         xscale=log10,
@@ -276,12 +275,25 @@ function setup_rate_per_LoE_plot()
     )
     hideydecorations!( ax_dm )
     hidespines!(ax_dm, :t, :l, :r)
-    rowsize!( fig.layout, 2, Auto(0.1))
 
-    return fig, (ax, ax_dm)
+    return ax_dm
+
+end
+
+function setup_rate_per_LoE_axis!( g; lims_x = (1e-5, 1e21), y_min = 1e-14 )
+    ax = Axis( g[1,1],
+        xscale = log10,
+        xlabel=L"L/E\; [\textrm{km/GeV}]",
+        yscale=log10,
+        ylabel="rate [kiloton-year]⁻¹",
+        xticks=LogTicks(-3:6:21),
+        xminorticksvisible=true, xminorticks=exp10.(-6:1:21),
+        ygridvisible=false, xgridvisible=false,
+        yminorticksvisible=true, yminorticks=exp10.(-15:1:10),
+        limits=(lims_x..., y_min, 1e7)
+    )
 end
 
 export setup_rate_per_LoE_plot, plot_atmo_rate_per_LoE!, plot_solar_rate_per_LoE!, plot_solar_atmo_rate_per_LoE!, plot_NGC1068_rate_per_LoE!, plot_galactic_rate_per_LoE!
-
 
 end # module plot_neutrino_LoE
