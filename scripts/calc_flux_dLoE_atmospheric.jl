@@ -1,7 +1,7 @@
 
 # path to folder containing subdirectories `flux` and `production_height`,
 # as downloaded from http://www-rccn.icrr.u-tokyo.ac.jp/mhonda/public/nflx2014/index.html
-honda_path = "/Users/kiara/harvard_grad/research_projects/ref_material/fluxes/atmospheric/honda2014/"
+honda_path = "/Users/millermacdonald/Desktop/Research_shit/Harvard_Research/ref_material/fluxes/atmospheric/honda2014/"
 
 # -------------------------
 
@@ -142,32 +142,30 @@ function convert_HeightTable_to_pdfs( tuph, height_qs; vals_logh = -0.5:0.05:2 )
     return ( tup..., vals_logh=vals_logh ), pdfs * 1/km 
 end
 
-function integrate_flux_per_distance_over_full_sky( tupf, flux, tuph, pdfs; vals_logL=-0.5:0.05:4.5 )
+# New implementation of integrator that uses the exact formula for L(h, cosz) as well as correctly interpolating the height pdfs in energy
+function integrate_flux_per_distance_over_full_sky(tupf, flux, tuph, pdfs; vals_logL=-0.5:0.05:4.5)
 
-    # cosz, az binning is consistent between flux and pdfs
-    bine_cosz, bine_az = getproperties( tuph, (:binedges_cosz, :binedges_az))
-    binc_cosz = get_centers( bine_cosz )
+    bine_cosz, bine_az = getproperties(tuph, (:binedges_cosz, :binedges_az))
+    binc_cosz = get_centers(bine_cosz)
 
     vals_ene = tupf.vals_ene
     vals_logh = tuph.vals_logh
 
-    d_cosz = abs( step( bine_cosz ) )
-    d_az = abs( step( bine_az ) )
-    dΩ = uconvert( sr, d_cosz * d_az )
-
-    # split into pos. and negative cosz
-    bins_pcosz = findall( binc_cosz .≥ 0. )
-    bins_ncosz = findall( binc_cosz .< 0. )
+    d_cosz = abs(step(bine_cosz))
+    d_az = abs(step(bine_az))
+    dΩ = uconvert(sr, d_cosz * d_az)
 
     R_earth = 6371km
 
-    # pre-alloc
-    tot_flux = zeros( 
-        typeof( 1.0 * (GeV * m^2 * s * km)^(-1) ),
-        ( length(vals_ene), length(vals_logL) ) 
+    exact_L(h, μ) =
+        (2R_earth*h + h^2) / (R_earth*μ + sqrt((R_earth*μ)^2 + 2R_earth*h + h^2))
+
+    tot_flux = zeros(
+        typeof(1.0 * (GeV * m^2 * s * km)^(-1)),
+        (length(vals_ene), length(vals_logL))
     )
 
-    for (i, E) in enumerate( vals_ene )
+    for (i, E) in enumerate(vals_ene)
 
         # the energy binning for flux, pdfs are different 
         # so do a quick local linear interpolation
@@ -175,31 +173,40 @@ function integrate_flux_per_distance_over_full_sky( tupf, flux, tuph, pdfs; vals
         i1 = clamp( searchsortedfirst( tuph.vals_ene, E ), 2, length(tuph.vals_ene) )
         i0 = i1 - 1 
         E1, E0 = tuph.vals_ene[[i1,i0]]
-        pdf_vs = pdfs[:,:,i0,:] .+ (E - E0) / (E1 - E0 ) * pdfs[:,:,i1,:]
+        # Corrected linear interpolation
+        w = (E - E0) / (E1 - E0)
+        pdf_vs = (1 - w) .* pdfs[:, :, i0, :] .+ w .* pdfs[:, :, i1, :]
 
-        for (j, logh) in enumerate( vals_logh ) 
+        dlogh = step(vals_logh)
+        dlogL = step(vals_logL)
 
-            tot_flux[i,j] += sum( flux[bins_pcosz,:,i] .* pdf_vs[bins_pcosz,:,j] ) * dΩ
+        L_centers = exp10.(vals_logL) .* 1km
+        dL_bins = log(10) .* L_centers .* dlogL
 
-            # add contributions from negative cosz bins 
-            for k in bins_ncosz
+        for (j, logh) in enumerate(vals_logh)
+            h = exp10(logh) * 1km
+            dh = log(10) * h * dlogh
 
-                L = exp10(logh) * 1km - 2R_earth * binc_cosz[k]
-                logL = log10( L / 1km )
+            for (k, μ) in enumerate(binc_cosz)
+                L = exact_L(h, μ)
+                logL = log10(L / 1km)
 
-                j0 = searchsortedlast( vals_logL, logL )
+                if first(vals_logL) <= logL <= last(vals_logL)
+                    j0 = searchsortedlast(vals_logL, logL)
 
-                tot_flux[i, j0] += sum(
-                    flux[k,:,i] .* pdf_vs[k,:,j]
-                ) * dΩ
+                    tot_flux[i, j0] += sum(
+                        flux[k, :, i] .* pdf_vs[k, :, j]
+                    ) * dΩ * dh / dL_bins[j0]
+                end
             end
         end
     end
 
-    return ( 
+
+    return (
         vals_ene = vals_ene,
-        # vals_logE=vals_logE, 
-        vals_logL=vals_logh ), tot_flux
+        vals_logL = vals_logL,
+    ), tot_flux
 end
 
 function calc_rate_dLoE( tup, drate_dEdL )
